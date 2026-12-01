@@ -1,0 +1,4 @@
+# Настройки MCP этого проекта добавляются в таблицы [mcp_servers.<имя>].
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"

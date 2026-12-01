@@ -1,0 +1,6 @@
+| Задача | Агент |
+|---|---|
+| HTTP API | api-developer |
+| учёт кредитов и транзакции | ledger-developer |
+| приёмочные тесты и запуск | acceptance-developer |
+| Выбор решения | solution-architect |
