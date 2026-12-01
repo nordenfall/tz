@@ -62,6 +62,7 @@ Append-only лог фактов. Только то, что **стало прав
 ## B1
 
 2026-12-02  B1.1 завершена. Границы DDD и Clean Architecture, внедрение зависимостей и транзакции PostgreSQL записаны в D-001 и D-002 файла `DECISIONS.md`. Проверка: `python3 scripts/check_harness_indexes.py` (код 0).
+2026-12-02  B1.2 заблокирована. B1.2 не выполнена. Песочница завершается с ошибкой `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` при чтении проектных файлов, а `apply_patch` не смог записать `pyproject.toml` и `app/__init__.py`. Артефакты и тесты не созданы. Для продолжения нужен рабочий доступ к чтению и записи в каталоге проекта. Журнал: /home/norden/Documents/tz/.git/plan-run/B1.2/last-failure
 
 ---
 
@@ -73,3 +74,5 @@ Append-only лог фактов. Только то, что **стало прав
 
 Строка на каждую граблю: `YYYY-MM-DD  урок · признак`. Полный разбор — в
 `PROGRESS-archive.md`, секция `## Грабли — полные разборы`.
+
+2026-12-02  Локальный Codex остановился из-за запрета пользовательских пространств имён · B1.2 получила `[!]` после ошибки `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted`.
