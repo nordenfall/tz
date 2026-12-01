@@ -63,6 +63,7 @@ Append-only лог фактов. Только то, что **стало прав
 
 2026-12-02  B1.1 завершена. Границы DDD и Clean Architecture, внедрение зависимостей и транзакции PostgreSQL записаны в D-001 и D-002 файла `DECISIONS.md`. Проверка: `python3 scripts/check_harness_indexes.py` (код 0).
 2026-12-02  B1.2 заблокирована. B1.2 не выполнена. Песочница завершается с ошибкой `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` при чтении проектных файлов, а `apply_patch` не смог записать `pyproject.toml` и `app/__init__.py`. Артефакты и тесты не созданы. Для продолжения нужен рабочий доступ к чтению и записи в каталоге проекта. Журнал: /home/norden/Documents/tz/.git/plan-run/B1.2/last-failure
+2026-12-02  B1.2 B1.2 выполнена. Созданы `pyproject.toml`, `poetry.lock`, `app/__init__.py`, `app/config.py`, `app/main.py` и `tests/unit/test_app_factory.py`. Фабрика FastAPI строит OpenAPI без подключения к БД. Команда приёмки, `poetry check --lock` и оба теста прошли на Python 3.13 в локальной `.venv`. Проверка: `poetry install && poetry run python -c "from app.main import create_app; assert create_app().openapi()['openapi']"` (код 0).
 
 ---
 

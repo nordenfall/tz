@@ -1,0 +1,23 @@
+[project]
+name = "credits-and-generations"
+version = "0.1.0"
+description = "Credits and generations API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "pydantic-settings>=2,<3",
+    "uvicorn>=0.34,<1",
+    "sqlalchemy[asyncio]>=2.0,<2.1",
+    "alembic>=1.14,<2",
+    "asyncpg>=0.30,<1",
+]
+
+[tool.poetry]
+packages = [{ include = "app" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8,<10"
+
+[build-system]
+requires = ["poetry-core>=2,<3"]
+build-backend = "poetry.core.masonry.api"
