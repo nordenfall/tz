@@ -1,23 +1,10 @@
-from sqlalchemy import Numeric, Text, column, select, table, update
+from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.ports import CreditWriter
 from app.domain.credits import Account, CreditOperation
-
-
-accounts = table(
-    "accounts",
-    column("user_id", Text()),
-    column("balance", Numeric(18, 2)),
-)
-credit_operations = table(
-    "credit_operations",
-    column("user_id", Text()),
-    column("payment_id", Text()),
-    column("amount", Numeric(18, 2)),
-    column("type", Text()),
-)
+from app.infrastructure.postgres.credit_tables import accounts, credit_operations
 
 
 class SqlAlchemyCreditWriter(CreditWriter):

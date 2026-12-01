@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
 from types import TracebackType
 from typing import Protocol, Self
 
@@ -40,3 +43,31 @@ class TopUpUnitOfWork(UnitOfWork, Protocol):
     def credits(self) -> CreditWriter:
         """Use the same transaction for account and operation writes."""
         ...
+
+
+@dataclass(frozen=True)
+class BalanceCursor:
+    created_at: datetime
+    id: int
+
+
+@dataclass(frozen=True)
+class BalanceOperation:
+    id: int
+    created_at: datetime
+    type: str
+    amount: Decimal
+    payment_id: str | None
+
+
+@dataclass(frozen=True)
+class BalancePage:
+    balance: Decimal
+    operations: tuple[BalanceOperation, ...]
+    next_cursor: BalanceCursor | None
+
+
+class BalanceReader(Protocol):
+    async def read(
+        self, user_id: str, *, limit: int, cursor: BalanceCursor | None
+    ) -> BalancePage: ...
