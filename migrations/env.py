@@ -6,10 +6,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.config import Settings
+from app.infrastructure.postgres.credit_tables import Base
 
 
 def run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection)
+    context.configure(connection=connection, target_metadata=Base.metadata)
     with context.begin_transaction():
         context.run_migrations()
 
@@ -28,7 +29,9 @@ async def run_async_migrations() -> None:
 
 
 if context.is_offline_mode():
-    context.configure(dialect_name="postgresql", literal_binds=True)
+    context.configure(
+        dialect_name="postgresql", literal_binds=True, target_metadata=Base.metadata
+    )
     with context.begin_transaction():
         context.run_migrations()
 else:

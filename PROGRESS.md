@@ -71,6 +71,8 @@ Append-only лог фактов. Только то, что **стало прав
 
 ## B3
 
+2026-12-02  B3.1 B3.1 выполнена. Добавлена ORM-модель `GenerationRow` со стоимостью `NUMERIC(18, 2)`. Миграция `0002_generation_schema` связывает операции с генерациями и обеспечивает уникальность пары `(generation_id, type)`. На изолированных схемах PostgreSQL прошли 4 целевых теста и все 47 тестов unit, integration и API. Подтверждены сохранность баланса и истории B2, точность стоимости и ограничения связи. Итоговый запуск Docker Compose выполнит внешний скрипт. [ORM-модель](/home/norden/Documents/tz/app/infrastructure/postgres/credit_tables.py) · [Миграция](/home/norden/Documents/tz/migrations/versions/0002_generation_schema.py) · [Тесты](/home/norden/Documents/tz/tests/integration/test_generation_schema.py) Проверка: `docker compose up -d --wait db && docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_generation_schema.py` (код 0).
+
 ---
 
 ## Доработки

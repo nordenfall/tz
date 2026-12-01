@@ -69,7 +69,7 @@
 
 ### B3. Создание генерации
 
-- [ ] B3.1  Добавить ORM-модель и следующую миграцию Alembic для generations, сохранённой стоимости и связи с операциями. На БД с пополнением из B2 проверить обновление схемы, сохранность истории и уникальность пары (generation_id, тип операции). Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_generation_schema.py`.
+- [x] B3.1  Добавить ORM-модель и следующую миграцию Alembic для generations, сохранённой стоимости и связи с операциями. На БД с пополнением из B2 проверить обновление схемы, сохранность истории и уникальность пары (generation_id, тип операции). Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_generation_schema.py`.
 - [ ] B3.2  Реализовать Generation, списание в Account, порт генераций и сценарий CreateGeneration с PostgreSQL-адаптерами по D-001–D-003. Проверить остаток 0.25 после списания с 10.25, отказ при недостатке средств и полный rollback при сбое сохранения генерации. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_create_generation.py tests/integration/test_create_generation.py`.
 - [ ] B3.3  Подключить `POST /generations`. Проверить pending и 402 через HTTP. В тесте синхронизировать старт двух запросов на последние 10 кредитов, каждому выделить отдельное соединение PostgreSQL. Проверить ответы, нулевой баланс, одну генерацию и одну операцию списания. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api`.
 
