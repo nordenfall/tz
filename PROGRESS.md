@@ -65,6 +65,11 @@ Append-only лог фактов. Только то, что **стало прав
 2026-12-02  B1.2 заблокирована. B1.2 не выполнена. Песочница завершается с ошибкой `bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted` при чтении проектных файлов, а `apply_patch` не смог записать `pyproject.toml` и `app/__init__.py`. Артефакты и тесты не созданы. Для продолжения нужен рабочий доступ к чтению и записи в каталоге проекта. Журнал: /home/norden/Documents/tz/.git/plan-run/B1.2/last-failure
 2026-12-02  B1.2 B1.2 выполнена. Созданы `pyproject.toml`, `poetry.lock`, `app/__init__.py`, `app/config.py`, `app/main.py` и `tests/unit/test_app_factory.py`. Фабрика FastAPI строит OpenAPI без подключения к БД. Команда приёмки, `poetry check --lock` и оба теста прошли на Python 3.13 в локальной `.venv`. Проверка: `poetry install && poetry run python -c "from app.main import create_app; assert create_app().openapi()['openapi']"` (код 0).
 2026-12-02  B1.3 B1.3 выполнена. Только Nginx публикует 127.0.0.1:80. Корень ведёт в Swagger UI, пути передаются в api:8000 без префикса, API настроен на db:5432. Файлы `compose.yaml`, `Dockerfile`, `.dockerignore`, `nginx/default.conf`, `tests/acceptance/test_proxy.py`. `compose config` и 4 теста прошли с локальным Nginx. Передача всех четырёх путей ТЗ проверена на временном обработчике. Полную проверку Compose запустит скрипт на хосте, поскольку здесь Docker недоступен. Проверка: `docker compose up --build --wait && curl -fsSL http://localhost/ | grep -qi swagger && curl -fsS http://localhost/openapi.json >/dev/null && docker compose exec -T db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` (код 0).
+2026-12-02  B1.4 B1.4 выполнена. Порт UnitOfWork и PostgreSQL-адаптер подключены к async_sessionmaker в create_app(). На PostgreSQL 17 прошли 4 интеграционных и 2 модульных теста. Commit и rollback проверены чтением из независимой сессии, удаление всех тестовых схем подтверждено. Команду Compose запустит внешний скрипт на хосте. Код: `app/application/ports.py`, `app/infrastructure/postgres/unit_of_work.py`, `app/main.py`. Тесты: `tests/conftest.py`, `tests/integration/test_unit_of_work.py`. Проверка: `docker compose up -d --wait db && docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_unit_of_work.py` (код 0).
+
+---
+
+## B2
 
 ---
 

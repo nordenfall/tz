@@ -67,12 +67,13 @@
 
 ## Active
 
-### B1. Запускаемое приложение и граница транзакции
+### B2. Пополнение и просмотр счёта
 
-- [x] B1.1  Зафиксировать границы DDD-модулей, правила сборки приложения и владения транзакцией. Результат — D-001 и D-002 в `DECISIONS.md`. Проверка: `python3 scripts/check_harness_indexes.py`.
-- [x] B1.2  Создать Poetry-проект на Python 3.13, настройки и фабрику FastAPI в `app/main.py`. При импорте приложения подключение к БД не требуется. Проверка: `poetry install && poetry run python -c "from app.main import create_app; assert create_app().openapi()['openapi']"`.
-- [x] B1.3  Поднять через Compose сервисы `proxy` (Nginx), `api` и `db` (D-006). Только Nginx публикует локальный порт 80. При открытии `http://localhost/` пользователь попадает в Swagger UI. Пути API из ТЗ проходят через прокси в `api:8000` без префикса, PostgreSQL доступен приложению по `db:5432`. Проверка: `docker compose up --build --wait && curl -fsSL http://localhost/ | grep -qi swagger && curl -fsS http://localhost/openapi.json >/dev/null && docker compose exec -T db sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'`.
-- [ ] B1.4  Реализовать порт UnitOfWork из D-002 и связать его с async_sessionmaker в `create_app()`. В образе для локальной проверки доступны Poetry, pytest и текущие тесты. В `tests/conftest.py` подготовить изолированную тестовую БД либо схему PostgreSQL. Проверить commit и rollback чтением из независимой сессии, после теста удалить только его данные. Проверка: `docker compose up -d --wait db && docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_unit_of_work.py`.
+- [ ] B2.1  Настроить Alembic и миграцию accounts и credit_operations (D-002–D-005). Проверить точное хранение сотых, запрет отрицательного остатка, глобальную уникальность payment_id и индекс истории. При обычном старте Compose применяет миграции до приёма запросов, повторный запуск сохраняет данные. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_credit_schema.py`.
+- [ ] B2.2  Реализовать Account, CreditOperation, порт записи и сценарий TopUp. Новый счёт создаётся при первом пополнении. На доменном уровне проверить арифметику Decimal, в сценарии с подставным репозиторием — новый платёж, точный повтор и конфликт по D-004. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_topup.py`.
+- [ ] B2.3  Реализовать PostgreSQL-адаптер пополнения и подключить его к UnitOfWork. Два конкурентных вызова TopUp через отдельные соединения с одним payment_id дают одну запись и одно начисление, включая первое пополнение нового счёта. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_topup.py`.
+- [ ] B2.4  Реализовать GetBalance и BalanceReader по D-005. Вернуть остаток и страницу операций одного пользователя в одном снимке, следующую страницу получить по курсору. Проверить пустую историю, изоляцию пользователей и одинаковое время у операций на границе страниц. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_balance_reader.py`.
+- [ ] B2.5  Подключить `POST /topup` и `GET /balance?user_id=…` через HTTP-схемы и Depends в `create_app()`. Через HTTP воспроизвести таблицу приёмки B2, проверить 422, оба конфликта 409 и историю после каждого шага. Зафиксировать форматы ответов и курсора в OpenAPI. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api/test_credits.py`.
 
 ---
 
@@ -90,7 +91,7 @@
 командой проверено — в `PROGRESS.md` и `PROGRESS-archive.md`; почему так
 решено — в `DECISIONS.md`.
 
-- [ ] B1  Запускаемое приложение и граница транзакции → Compose поднимает Nginx, FastAPI и PostgreSQL. Документация открывается по `http://localhost/`, интеграционный тест подтверждает commit и rollback.
+- [x] B1  Запускаемое приложение и граница транзакции → Compose поднимает Nginx, FastAPI и PostgreSQL. Документация открывается по `http://localhost/`, интеграционный тест подтверждает commit и rollback.
 - [ ] B2  Пополнение и просмотр счёта → миграции Alembic для accounts и credit_operations, сценарии TopUp и GetBalance, хэндлеры `POST /topup` и `GET /balance`. Сумма положительна и кратна 0.01, иначе 422. Проверить примеры платежей ниже и чтение остатка со страницей истории в одном снимке БД (пп. 1, 4, D-003–D-005).
 - [ ] B3  Создание генерации → миграция generations и связей с операциями, сценарий CreateGeneration, `POST /generations`. Списание 10, операция в истории и генерация pending фиксируются вместе. При остатке 10 два запроса через независимые соединения PostgreSQL дают один успех и один 402. Проверить остаток 0, одну генерацию и одно списание (пп. 2, 5, D-002).
 - [ ] B4  Завершение и возврат → сценарий CompleteGeneration и `POST /generations/{id}/complete`. Проверить переходы модели в done и failed в unit-тестах, одинаковый повтор, противоположный результат (409) и неизвестный id (404) через HTTP. Два конкурентных complete(false) должны дать один возврат сохранённой стоимости, одну запись возврата и статус failed (пп. 3, 5, D-002).
@@ -118,14 +119,6 @@
 вместе с соответствующим поведением. Команды `compose run --build` проверяют
 образ из текущих файлов. Для интеграционных тестов сервис db должен быть готов:
 после перезапуска сессии достаточно `docker compose up -d --wait db`.
-
-### B2. Пополнение и просмотр счёта
-
-- [ ] B2.1  Настроить Alembic и миграцию accounts и credit_operations (D-002–D-005). Проверить точное хранение сотых, запрет отрицательного остатка, глобальную уникальность payment_id и индекс истории. При обычном старте Compose применяет миграции до приёма запросов, повторный запуск сохраняет данные. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_credit_schema.py`.
-- [ ] B2.2  Реализовать Account, CreditOperation, порт записи и сценарий TopUp. Новый счёт создаётся при первом пополнении. На доменном уровне проверить арифметику Decimal, в сценарии с подставным репозиторием — новый платёж, точный повтор и конфликт по D-004. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_topup.py`.
-- [ ] B2.3  Реализовать PostgreSQL-адаптер пополнения и подключить его к UnitOfWork. Два конкурентных вызова TopUp через отдельные соединения с одним payment_id дают одну запись и одно начисление, включая первое пополнение нового счёта. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_topup.py`.
-- [ ] B2.4  Реализовать GetBalance и BalanceReader по D-005. Вернуть остаток и страницу операций одного пользователя в одном снимке, следующую страницу получить по курсору. Проверить пустую историю, изоляцию пользователей и одинаковое время у операций на границе страниц. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_balance_reader.py`.
-- [ ] B2.5  Подключить `POST /topup` и `GET /balance?user_id=…` через HTTP-схемы и Depends в `create_app()`. Через HTTP воспроизвести таблицу приёмки B2, проверить 422, оба конфликта 409 и историю после каждого шага. Зафиксировать форматы ответов и курсора в OpenAPI. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api/test_credits.py`.
 
 ### B3. Создание генерации
 
