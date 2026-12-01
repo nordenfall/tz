@@ -3,10 +3,11 @@ from typing import Self
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.application.ports import UnitOfWork
+from app.application.ports import CreditWriter, TopUpUnitOfWork
+from app.infrastructure.postgres.credit_writer import SqlAlchemyCreditWriter
 
 
-class SqlAlchemyUnitOfWork(UnitOfWork):
+class SqlAlchemyUnitOfWork(TopUpUnitOfWork):
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._session_factory = session_factory
         self._session: AsyncSession | None = None
@@ -16,6 +17,10 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         if self._session is None:
             raise RuntimeError("UnitOfWork must be used inside an async context")
         return self._session
+
+    @property
+    def credits(self) -> CreditWriter:
+        return SqlAlchemyCreditWriter(self.session)
 
     async def __aenter__(self) -> Self:
         if self._session is not None:
