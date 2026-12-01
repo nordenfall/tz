@@ -1,0 +1,30 @@
+from decimal import Decimal, localcontext
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+
+
+CreditAmount = Annotated[Decimal, Field(gt=0, max_digits=18, decimal_places=2)]
+_credit_amount = TypeAdapter(CreditAmount)
+
+
+class Account(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    user_id: str
+    balance: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=18, decimal_places=2)
+
+    def credit(self, amount: Decimal) -> Self:
+        amount = _credit_amount.validate_python(amount)
+        with localcontext(prec=19):
+            balance = self.balance + amount
+        return type(self)(user_id=self.user_id, balance=balance)
+
+
+class CreditOperation(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    user_id: str
+    payment_id: str
+    amount: CreditAmount
+    type: Literal["topup"] = "topup"
