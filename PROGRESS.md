@@ -71,6 +71,8 @@ Append-only лог фактов. Только то, что **стало прав
 
 ## B2
 
+2026-12-02  B2.1 B2.1 выполнена. Alembic создаёт `accounts` и `credit_operations`. Интеграционные тесты подтвердили точное хранение сотых, запрет отрицательного остатка, глобальную уникальность `payment_id` и порядок индекса истории. На PostgreSQL 17 прошли 10 тестов. При двух локальных запусках команды API из Compose миграция завершалась до первого успешного HTTP-запроса, а данные сохранились. Итоговую проверку Docker Compose запустит внешний скрипт. Файлы: `alembic.ini`, `migrations/`, `compose.yaml`, `tests/integration/test_credit_schema.py`. Проверка: `docker compose up -d --wait db && docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_credit_schema.py` (код 0).
+
 ---
 
 ## Доработки
