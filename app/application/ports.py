@@ -4,7 +4,8 @@ from decimal import Decimal
 from types import TracebackType
 from typing import Protocol, Self
 
-from app.domain.credits import Account, CreditOperation
+from app.domain.credits import Account, CreditOperation, GenerationDebit
+from app.domain.generations import Generation
 
 
 class UnitOfWork(Protocol):
@@ -37,12 +38,26 @@ class CreditWriter(Protocol):
 
     async def save_account(self, account: Account) -> None: ...
 
+    async def record_debit(self, operation: GenerationDebit) -> None: ...
+
 
 class TopUpUnitOfWork(UnitOfWork, Protocol):
     @property
     def credits(self) -> CreditWriter:
         """Use the same transaction for account and operation writes."""
         ...
+
+
+class GenerationWriter(Protocol):
+    async def add_pending(self, user_id: str, cost: Decimal) -> Generation: ...
+
+
+class CreateGenerationUnitOfWork(UnitOfWork, Protocol):
+    @property
+    def credits(self) -> CreditWriter: ...
+
+    @property
+    def generations(self) -> GenerationWriter: ...
 
 
 @dataclass(frozen=True)

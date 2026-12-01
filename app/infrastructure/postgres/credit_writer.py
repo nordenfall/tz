@@ -3,7 +3,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.ports import CreditWriter
-from app.domain.credits import Account, CreditOperation
+from app.domain.credits import Account, CreditOperation, GenerationDebit
 from app.infrastructure.postgres.credit_tables import accounts, credit_operations
 
 
@@ -52,4 +52,14 @@ class SqlAlchemyCreditWriter(CreditWriter):
             update(accounts)
             .where(accounts.c.user_id == account.user_id)
             .values(balance=account.balance)
+        )
+
+    async def record_debit(self, operation: GenerationDebit) -> None:
+        await self._session.execute(
+            insert(credit_operations).values(
+                user_id=operation.user_id,
+                generation_id=operation.generation_id,
+                type="debit",
+                amount=operation.amount.copy_negate(),
+            )
         )
