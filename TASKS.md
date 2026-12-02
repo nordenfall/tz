@@ -69,7 +69,7 @@
 
 ### B4. Завершение генерации и возврат
 
-- [ ] B4.1  В модели Generation описать переходы pending → done и pending → failed, точный повтор и конфликт результата. Проверить таблицу переходов для обоих значений ok и признак возврата только при первом переходе в failed. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_complete_generation.py`.
+- [x] B4.1  В модели Generation описать переходы pending → done и pending → failed, точный повтор и конфликт результата. Проверить таблицу переходов для обоих значений ok и признак возврата только при первом переходе в failed. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_complete_generation.py`.
 - [ ] B4.2  Реализовать CompleteGeneration в одной транзакции с блокировкой генерации. Проверить возврат сохранённой стоимости, откат при сбое и два пересекающихся complete(false) через независимые соединения PostgreSQL. Убедиться, что в истории один возврат и итоговый остаток восстановлен ровно один раз. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_complete_generation.py`.
 - [ ] B4.3  Подключить `POST /generations/{id}/complete`. По HTTP проверить done, failed, повторы обоих исходов, 409 при смене исхода и 404 для неизвестного id. Проверить итог через GET /balance. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api`.
 

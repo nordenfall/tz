@@ -69,6 +69,8 @@ Append-only лог фактов. Только то, что **стало прав
 
 ## B4
 
+2026-12-02  B4.1 B4.1 выполнена. `Generation.complete` обрабатывает переходы из `pending`, сохраняет состояние при точном повторе и сообщает о конфликте при смене результата. Признак возврата выставляется только при переходе `pending → failed`. [Модель](/home/norden/Documents/tz/app/domain/generations.py) · [Тесты](/home/norden/Documents/tz/tests/unit/test_complete_generation.py) Локально прошли все 6 случаев таблицы переходов и все 21 юнит-тест. Итоговый запуск Docker Compose выполнит внешний скрипт. Проверка: `docker compose up -d --wait db && docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_complete_generation.py` (код 0).
+
 ---
 
 ## Доработки
