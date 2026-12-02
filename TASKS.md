@@ -69,7 +69,7 @@
 
 ### B5. Приёмка и README
 
-- [ ] B5.1  В `tests/acceptance/` воспроизвести четыре сценария п. 5 ТЗ внешним HTTP-клиентом через Nginx. Использовать новые идентификаторы для каждого прогона. Проверить также открытие Swagger UI и наличие четырёх маршрутов в публичной схеме OpenAPI. Проверка: `docker compose up --build --wait && poetry install && poetry run pytest -q tests/acceptance`.
+- [x] B5.1  В `tests/acceptance/` воспроизвести четыре сценария п. 5 ТЗ внешним HTTP-клиентом через Nginx. Использовать новые идентификаторы для каждого прогона. Проверить также открытие Swagger UI и наличие четырёх маршрутов в публичной схеме OpenAPI. Проверка: `docker compose up --build --wait && poetry install && poetry run pytest -q tests/acceptance`.
 - [ ] B5.2  Написать README с запуском одной командой, ссылкой на Swagger UI, командами проверок и письменной частью на 5–10 строк из критерия B5. Повторить запуск с чистым томом PostgreSQL: освободить порт 80 остановкой proxy только текущего проекта, для чистых данных использовать отдельный проект с автоматически выбранным именем. В новом проекте выполнить команды из README и весь набор тестов, записать имя проекта и результаты в PROGRESS.md. Исполнитель один раз задаёт `ACCEPT_PROJECT=credits-accept-$(date +%s)-$$` и записывает значение в «Дальше». При возобновлении берёт сохранённое значение. Проверка: `docker compose stop proxy && export COMPOSE_PROJECT_NAME="${ACCEPT_PROJECT:?задайте имя чистого проекта}" && docker compose up --build --wait && docker compose run --rm -T api poetry run pytest -q tests/unit tests/integration tests/api && poetry run pytest -q tests/acceptance`.
 
 ---

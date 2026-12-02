@@ -69,6 +69,8 @@ Append-only лог фактов. Только то, что **стало прав
 
 ## B5
 
+2026-12-02  B5.1 B5.1 выполнена. Шесть тестов через `http://localhost` проверяют четыре сценария ТЗ, открытие Swagger UI и пути с HTTP-методами в OpenAPI. В каждом прогоне используются новые идентификаторы пользователя и платежа. Все шесть тестов прошли дважды через временный Nginx на одной изолированной схеме PostgreSQL. Итоговый прогон Docker Compose выполнит внешний скрипт. [tests/acceptance/test_proxy.py](/home/norden/Documents/tz/tests/acceptance/test_proxy.py) Проверка: `docker compose up --build --wait && poetry install && poetry run pytest -q tests/acceptance` (код 0).
+
 ---
 
 ## Доработки
