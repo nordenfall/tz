@@ -16,7 +16,11 @@ services:
       retries: 15
 
   api:
-    build: .
+    build:
+      context: .
+      network: ${BUILD_NETWORK:-default}
+      args:
+        - PYPI_INDEX_URL
     command:
       - /bin/sh
       - -c
@@ -56,3 +60,9 @@ services:
 
 volumes:
   pgdata:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${TZ_SUBNET:-}
