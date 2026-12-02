@@ -70,6 +70,7 @@ Append-only лог фактов. Только то, что **стало прав
 ## B4
 
 2026-12-02  B4.1 B4.1 выполнена. `Generation.complete` обрабатывает переходы из `pending`, сохраняет состояние при точном повторе и сообщает о конфликте при смене результата. Признак возврата выставляется только при переходе `pending → failed`. [Модель](/home/norden/Documents/tz/app/domain/generations.py) · [Тесты](/home/norden/Documents/tz/tests/unit/test_complete_generation.py) Локально прошли все 6 случаев таблицы переходов и все 21 юнит-тест. Итоговый запуск Docker Compose выполнит внешний скрипт. Проверка: `docker compose up -d --wait db && docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_complete_generation.py` (код 0).
+2026-12-02  B4.2 B4.2 выполнена. CompleteGeneration блокирует строку генерации и в одной транзакции сохраняет статус, восстанавливает баланс на сохранённую стоимость и записывает возврат. На изолированных схемах PostgreSQL прошли 4 целевых и 66 регрессионных тестов. Подтверждены полный откат при сбое и два пересекающихся complete(false) на разных соединениях. В истории остался один возврат, баланс восстановился ровно один раз. Итоговый запуск Docker Compose выполнит внешний скрипт. [Реализация](/home/norden/Documents/tz/app/application/complete_generation.py) · [Интеграционные тесты](/home/norden/Documents/tz/tests/integration/test_complete_generation.py) Проверка: `docker compose up -d --wait db && docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_complete_generation.py` (код 0).
 
 ---
 

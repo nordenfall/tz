@@ -4,8 +4,8 @@ from typing import Self
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.application.ports import (
-    CreateGenerationUnitOfWork,
     CreditWriter,
+    GenerationUnitOfWork,
     GenerationWriter,
     TopUpUnitOfWork,
 )
@@ -13,7 +13,7 @@ from app.infrastructure.postgres.credit_writer import SqlAlchemyCreditWriter
 from app.infrastructure.postgres.generation_writer import SqlAlchemyGenerationWriter
 
 
-class SqlAlchemyUnitOfWork(TopUpUnitOfWork, CreateGenerationUnitOfWork):
+class SqlAlchemyUnitOfWork(TopUpUnitOfWork, GenerationUnitOfWork):
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._session_factory = session_factory
         self._session: AsyncSession | None = None

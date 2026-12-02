@@ -5,6 +5,10 @@ from pydantic import BaseModel, ConfigDict
 from app.domain.credits import CreditAmount
 
 
+class GenerationNotFound(Exception):
+    pass
+
+
 class GenerationResultConflict(Exception):
     pass
 

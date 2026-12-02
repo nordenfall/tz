@@ -48,3 +48,11 @@ class GenerationDebit(BaseModel):
     user_id: str
     generation_id: int
     amount: CreditAmount
+
+
+class GenerationRefund(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    user_id: str
+    generation_id: int
+    amount: CreditAmount

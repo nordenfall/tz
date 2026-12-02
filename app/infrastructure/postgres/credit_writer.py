@@ -3,7 +3,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.ports import CreditWriter
-from app.domain.credits import Account, CreditOperation, GenerationDebit
+from app.domain.credits import Account, CreditOperation, GenerationDebit, GenerationRefund
 from app.infrastructure.postgres.credit_tables import accounts, credit_operations
 
 
@@ -62,4 +62,9 @@ class SqlAlchemyCreditWriter(CreditWriter):
                 type="debit",
                 amount=operation.amount.copy_negate(),
             )
+        )
+
+    async def record_refund(self, operation: GenerationRefund) -> None:
+        await self._session.execute(
+            insert(credit_operations).values(type="refund", **operation.model_dump())
         )

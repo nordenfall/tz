@@ -4,7 +4,7 @@ from decimal import Decimal
 from types import TracebackType
 from typing import Protocol, Self
 
-from app.domain.credits import Account, CreditOperation, GenerationDebit
+from app.domain.credits import Account, CreditOperation, GenerationDebit, GenerationRefund
 from app.domain.generations import Generation
 
 
@@ -40,6 +40,8 @@ class CreditWriter(Protocol):
 
     async def record_debit(self, operation: GenerationDebit) -> None: ...
 
+    async def record_refund(self, operation: GenerationRefund) -> None: ...
+
 
 class TopUpUnitOfWork(UnitOfWork, Protocol):
     @property
@@ -51,13 +53,20 @@ class TopUpUnitOfWork(UnitOfWork, Protocol):
 class GenerationWriter(Protocol):
     async def add_pending(self, user_id: str, cost: Decimal) -> Generation: ...
 
+    async def lock(self, generation_id: int) -> Generation | None: ...
 
-class CreateGenerationUnitOfWork(UnitOfWork, Protocol):
+    async def save_status(self, generation: Generation) -> None: ...
+
+
+class GenerationUnitOfWork(UnitOfWork, Protocol):
     @property
     def credits(self) -> CreditWriter: ...
 
     @property
     def generations(self) -> GenerationWriter: ...
+
+
+CreateGenerationUnitOfWork = GenerationUnitOfWork
 
 
 @dataclass(frozen=True)
