@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 
+ACCOUNT_BALANCE_PRECISION = 38
 CreditAmount = Annotated[Decimal, Field(gt=0, max_digits=18, decimal_places=2)]
 _credit_amount = TypeAdapter(CreditAmount)
 
@@ -16,11 +17,13 @@ class Account(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     user_id: str
-    balance: Decimal = Field(default=Decimal("0.00"), ge=0, max_digits=18, decimal_places=2)
+    balance: Decimal = Field(
+        default=Decimal("0.00"), ge=0, max_digits=ACCOUNT_BALANCE_PRECISION, decimal_places=2
+    )
 
     def credit(self, amount: Decimal) -> Self:
         amount = _credit_amount.validate_python(amount)
-        with localcontext(prec=19):
+        with localcontext(prec=ACCOUNT_BALANCE_PRECISION + 1):
             balance = self.balance + amount
         return type(self)(user_id=self.user_id, balance=balance)
 
@@ -28,7 +31,7 @@ class Account(BaseModel):
         amount = _credit_amount.validate_python(amount)
         if self.balance < amount:
             raise InsufficientCredits("Insufficient credits")
-        with localcontext(prec=19):
+        with localcontext(prec=ACCOUNT_BALANCE_PRECISION + 1):
             balance = self.balance - amount
         return type(self)(user_id=self.user_id, balance=balance)
 

@@ -7,9 +7,9 @@ from sqlalchemy import text
 from app.infrastructure.postgres.credit_writer import SqlAlchemyCreditWriter
 
 
-async def fund_account(client, amount):
+async def fund_account(client, amount, *, payment_id="seed"):
     response = await client.post(
-        "/topup", json={"user_id": "alice", "payment_id": "seed", "amount": amount}
+        "/topup", json={"user_id": "alice", "payment_id": payment_id, "amount": amount}
     )
     assert response.status_code == 200, response.text
 
@@ -148,6 +148,25 @@ def test_complete_unknown_generation_returns_404(credits_api):
             response = await client.post("/generations/1/complete", json={"ok": False})
 
             assert response.status_code == 404, response.text
+
+    asyncio.run(check())
+
+
+def test_refund_can_exceed_single_payment_limit(credits_api):
+    async def check():
+        async with credits_api() as (client, _):
+            await fund_account(client, "10.00")
+            created = await client.post("/generations", json={"user_id": "alice"})
+            generation_id = assert_pending(created)
+            await fund_account(client, "9999999999999999.99", payment_id="limit")
+
+            completed = await client.post(f"/generations/{generation_id}/complete", json={"ok": False})
+            assert completed.status_code == 200, completed.text
+            assert completed.json()["status"] == "failed"
+
+            balance = await client.get("/balance", params={"user_id": "alice"})
+            assert balance.status_code == 200, balance.text
+            assert balance.json()["balance"] == "10000000000000009.99"
 
     asyncio.run(check())
 

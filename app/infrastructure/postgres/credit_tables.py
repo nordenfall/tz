@@ -16,6 +16,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from app.domain.credits import ACCOUNT_BALANCE_PRECISION
+
 
 class Base(DeclarativeBase):
     pass
@@ -25,7 +27,7 @@ accounts = Table(
     "accounts",
     Base.metadata,
     Column("user_id", Text(), primary_key=True),
-    Column("balance", Numeric(18, 2), nullable=False, server_default="0"),
+    Column("balance", Numeric(ACCOUNT_BALANCE_PRECISION, 2), nullable=False, server_default="0"),
     CheckConstraint(
         "balance >= 0 AND balance <> 'NaN'::numeric",
         name="ck_accounts_balance_nonnegative",
