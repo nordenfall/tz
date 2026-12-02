@@ -70,6 +70,7 @@ Append-only лог фактов. Только то, что **стало прав
 ## B5
 
 2026-12-02  B5.1 B5.1 выполнена. Шесть тестов через `http://localhost` проверяют четыре сценария ТЗ, открытие Swagger UI и пути с HTTP-методами в OpenAPI. В каждом прогоне используются новые идентификаторы пользователя и платежа. Все шесть тестов прошли дважды через временный Nginx на одной изолированной схеме PostgreSQL. Итоговый прогон Docker Compose выполнит внешний скрипт. [tests/acceptance/test_proxy.py](/home/norden/Documents/tz/tests/acceptance/test_proxy.py) Проверка: `docker compose up --build --wait && poetry install && poetry run pytest -q tests/acceptance` (код 0).
+2026-12-02  B5.2 В [README.md](/home/norden/Documents/tz/README.md) добавлены запуск одной командой, ссылка на Swagger UI, команды проверок и восемь пунктов о конкуренции и допущениях. Локально прошли 71 тест, включая гонку списаний на PostgreSQL, и 6 приёмочных тестов через временный Nginx со свежей схемой. Итоговый запуск Compose на чистом томе в проекте `credits-accept-37cccb88eae6` и запись результата в [PROGRESS.md](/home/norden/Documents/tz/PROGRESS.md) выполнит внешний скрипт. Проверка: `docker compose stop proxy && export COMPOSE_PROJECT_NAME="${ACCEPT_PROJECT:?задайте имя чистого проекта}" && docker compose up --build --wait && docker compose run --rm -T api poetry run pytest -q tests/unit tests/integration tests/api && poetry run pytest -q tests/acceptance` (код 0). Compose-проект: credits-accept-37cccb88eae6.
 
 ---
 
