@@ -207,3 +207,44 @@ def test_openapi_documents_credit_response_and_cursor_formats(monkeypatch):
         assert cursor["id"]["type"] == "integer"
 
     asyncio.run(check())
+
+
+def test_numeric_topup_preserves_cents_and_replay(credits_api):
+    async def check():
+        async with credits_api() as (client, _):
+            response = await client.post(
+                "/topup",
+                content='{"user_id":"alice","payment_id":"precise","amount":1000000000000000.01}',
+                headers={"Content-Type": "application/json"},
+            )
+            amount = "1000000000000000.01"
+            assert response.status_code == 200, response.text
+            assert response.json()["amount"] == amount
+            invalid = await client.post(
+                "/topup",
+                content='{"user_id":"alice","payment_id":"invalid","amount":1000000000000000.001}',
+                headers={"Content-Type": "application/json"},
+            )
+            assert invalid.status_code == 422, invalid.text
+            replay = await topup(client, "alice", "precise", amount)
+            assert replay.status_code == 200
+            page = await balance(client, "alice")
+            assert page["balance"] == amount
+            assert [operation["amount"] for operation in page["operations"]] == [amount]
+
+    asyncio.run(check())
+
+
+def test_identifier_length_at_unicode_boundary(credits_api):
+    async def check():
+        async with credits_api() as (client, _):
+            allowed = "🌍" * 255
+            too_long = allowed + "🌍"
+            assert (await topup(client, allowed, allowed, 10)).status_code == 200
+            assert (await topup(client, too_long, "new", 10)).status_code == 422
+            assert (await topup(client, allowed, too_long, 10)).status_code == 422
+            assert (await client.post("/generations", json={"user_id": too_long})).status_code == 422
+            assert (await client.get("/balance", params={"user_id": too_long})).status_code == 422
+            assert (await balance(client, allowed))["balance"] == "10.00"
+
+    asyncio.run(check())

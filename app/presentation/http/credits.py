@@ -1,7 +1,10 @@
-from collections.abc import AsyncIterator, Callable
-from typing import Annotated
+import json
+from collections.abc import AsyncIterator, Callable, Coroutine
+from decimal import Decimal
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.routing import APIRoute
 
 from app.application.get_balance import GetBalance
 from app.application.ports import BalanceCursor
@@ -15,12 +18,33 @@ from app.presentation.http.credit_schemas import (
 )
 
 
+class DecimalJSONRequest(Request):
+    async def json(self) -> Any:
+        # Keep the original precision until Pydantic validates the payment amount.
+        body = json.loads(await self.body(), parse_float=Decimal)
+        if isinstance(body, dict) and isinstance(body.get("amount"), Decimal):
+            # Keep validation errors JSON-safe even for out-of-range exponents.
+            body["amount"] = str(body["amount"])
+        return body
+
+
+class CreditRoute(APIRoute):
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def handle(request: Request) -> Response:
+            return await handler(DecimalJSONRequest(request.scope, request.receive))
+
+        return handle
+
+
 def create_credits_router(
     provide_topup: Callable[[], TopUp],
     provide_balance: Callable[[], AsyncIterator[GetBalance]],
 ) -> APIRouter:
     router = APIRouter(
         tags=["credits"],
+        route_class=CreditRoute,
         responses={503: {"model": ErrorResponse, "description": "Database is not configured."}},
     )
 
