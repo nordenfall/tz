@@ -6,7 +6,6 @@ import pytest
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.main import create_app
-from tests.integration.test_credit_schema import credit_schema
 
 
 @pytest.fixture
@@ -25,10 +24,12 @@ def credits_api(credit_schema, monkeypatch):
                 )
                 app = create_app()
 
-            async with app.router.lifespan_context(app):
-                async with httpx.AsyncClient(
+            async with (
+                app.router.lifespan_context(app),
+                httpx.AsyncClient(
                     transport=httpx.ASGITransport(app=app), base_url="http://test"
-                ) as client:
-                    yield client, transaction
+                ) as client,
+            ):
+                yield client, transaction
 
     return open_api

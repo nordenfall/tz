@@ -9,7 +9,6 @@ from sqlalchemy import text
 from app.application.create_generation import CreateGeneration
 from app.application.topup import TopUp
 
-
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 
@@ -18,6 +17,7 @@ def generation_db(postgres_app):
     @asynccontextmanager
     async def open_db():
         async with postgres_app() as (app, schema):
+
             @asynccontextmanager
             async def unit_of_work():
                 async with app.state.unit_of_work_factory() as uow:

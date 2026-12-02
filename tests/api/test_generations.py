@@ -20,7 +20,10 @@ def assert_pending(response):
     assert type(generation["id"]) is int
     assert generation["id"] > 0
     assert generation == {
-        "id": generation["id"], "user_id": "alice", "cost": "10.00", "status": "pending"
+        "id": generation["id"],
+        "user_id": "alice",
+        "cost": "10.00",
+        "status": "pending",
     }
     return generation["id"]
 
@@ -60,7 +63,9 @@ def test_parallel_generations_spend_last_credits_once(credits_api, monkeypatch):
 
             with monkeypatch.context() as patch:
                 patch.setattr(
-                    SqlAlchemyCreditWriter, "lock_or_create_account", lock_after_both_requests_connect
+                    SqlAlchemyCreditWriter,
+                    "lock_or_create_account",
+                    lock_after_both_requests_connect,
                 )
                 async with asyncio.timeout(10):
                     async with asyncio.TaskGroup() as requests:
@@ -106,7 +111,9 @@ def test_parallel_generations_spend_last_credits_once(credits_api, monkeypatch):
         (False, "failed", "10.25", [("refund", "10.00")]),
     ],
 )
-def test_complete_generation_preserves_first_result(credits_api, ok, final_status, balance, refunds):
+def test_complete_generation_preserves_first_result(
+    credits_api, ok, final_status, balance, refunds
+):
     async def check():
         async with credits_api() as (client, _):
             await fund_account(client, "10.25")
@@ -160,7 +167,9 @@ def test_refund_can_exceed_single_payment_limit(credits_api):
             generation_id = assert_pending(created)
             await fund_account(client, "9999999999999999.99", payment_id="limit")
 
-            completed = await client.post(f"/generations/{generation_id}/complete", json={"ok": False})
+            completed = await client.post(
+                f"/generations/{generation_id}/complete", json={"ok": False}
+            )
             assert completed.status_code == 200, completed.text
             assert completed.json()["status"] == "failed"
 

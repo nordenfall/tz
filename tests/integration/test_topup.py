@@ -12,7 +12,6 @@ from app.application.topup import PaymentConflict, TopUp
 from app.domain.credits import CreditOperation
 from app.infrastructure.postgres.credit_writer import SqlAlchemyCreditWriter
 
-
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 
 
@@ -21,6 +20,7 @@ def topup_db(postgres_app):
     @asynccontextmanager
     async def open_db():
         async with postgres_app() as (app, schema):
+
             @asynccontextmanager
             async def unit_of_work():
                 async with app.state.unit_of_work_factory() as uow:

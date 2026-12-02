@@ -7,7 +7,6 @@ from sqlalchemy import text
 
 from app.main import create_app
 
-
 EMPTY_BALANCE = {"balance": "0.00", "operations": [], "next_cursor": None}
 
 
@@ -64,7 +63,7 @@ def test_topup_acceptance_table(credits_api):
                     assert operation["id"] > 0
                     assert datetime.fromisoformat(operation["created_at"]).utcoffset() is not None
                 if previous:
-                    assert operations[-len(previous):] == previous
+                    assert operations[-len(previous) :] == previous
                 assert await balance(client, "bob") == EMPTY_BALANCE
 
     asyncio.run(check())
@@ -243,7 +242,9 @@ def test_identifier_length_at_unicode_boundary(credits_api):
             assert (await topup(client, allowed, allowed, 10)).status_code == 200
             assert (await topup(client, too_long, "new", 10)).status_code == 422
             assert (await topup(client, allowed, too_long, 10)).status_code == 422
-            assert (await client.post("/generations", json={"user_id": too_long})).status_code == 422
+            assert (
+                await client.post("/generations", json={"user_id": too_long})
+            ).status_code == 422
             assert (await client.get("/balance", params={"user_id": too_long})).status_code == 422
             assert (await balance(client, allowed))["balance"] == "10.00"
 

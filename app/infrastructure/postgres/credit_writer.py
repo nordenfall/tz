@@ -14,8 +14,9 @@ class SqlAlchemyCreditWriter(CreditWriter):
     async def find_topup(self, payment_id: str) -> CreditOperation | None:
         operations = credit_operations.c
         result = await self._session.execute(
-            select(operations.user_id, operations.payment_id, operations.amount, operations.type)
-            .where(operations.payment_id == payment_id)
+            select(
+                operations.user_id, operations.payment_id, operations.amount, operations.type
+            ).where(operations.payment_id == payment_id)
         )
         row = result.mappings().one_or_none()
         return CreditOperation.model_validate(row) if row is not None else None

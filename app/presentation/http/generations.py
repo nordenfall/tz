@@ -37,7 +37,9 @@ def create_generations_router(
         try:
             generation = await use_case.execute(body.user_id)
         except InsufficientCredits as exc:
-            raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED, detail=str(exc)
+            ) from exc
         return CreateGenerationResponse.model_validate(generation)
 
     @router.post(

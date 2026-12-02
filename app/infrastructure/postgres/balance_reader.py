@@ -11,9 +11,7 @@ class SqlAlchemyBalanceReader(BalanceReader):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def read(
-        self, user_id: str, *, limit: int, cursor: BalanceCursor | None
-    ) -> BalancePage:
+    async def read(self, user_id: str, *, limit: int, cursor: BalanceCursor | None) -> BalancePage:
         operations = credit_operations.c
         history = (
             select(

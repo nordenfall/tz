@@ -5,7 +5,6 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, PlainSerialize
 
 from app.domain.credits import CreditAmount
 
-
 Identifier = Annotated[str, Field(min_length=1, max_length=255, pattern=r"^[^\x00]+$")]
 OperationId = Annotated[int, Field(gt=0, le=2**63 - 1)]
 DecimalCredits = Annotated[

@@ -29,9 +29,7 @@ async def run_async_migrations() -> None:
 
 
 if context.is_offline_mode():
-    context.configure(
-        dialect_name="postgresql", literal_binds=True, target_metadata=Base.metadata
-    )
+    context.configure(dialect_name="postgresql", literal_binds=True, target_metadata=Base.metadata)
     with context.begin_transaction():
         context.run_migrations()
 else:

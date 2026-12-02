@@ -5,7 +5,6 @@ from app.application.ports import CreateGenerationUnitOfWork
 from app.domain.credits import GenerationDebit
 from app.domain.generations import Generation
 
-
 GENERATION_COST = Decimal("10.00")
 
 
@@ -20,7 +19,9 @@ class CreateGeneration:
             await credits.save_account(account.debit(GENERATION_COST))
             generation = await unit_of_work.generations.add_pending(user_id, GENERATION_COST)
             await credits.record_debit(
-                GenerationDebit(user_id=user_id, generation_id=generation.id, amount=generation.cost)
+                GenerationDebit(
+                    user_id=user_id, generation_id=generation.id, amount=generation.cost
+                )
             )
             await unit_of_work.commit()
             return generation

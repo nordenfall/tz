@@ -3,7 +3,6 @@
 import sqlalchemy as sa
 from alembic import op
 
-
 revision = "0003_account_balance_precision"
 down_revision = "0002_generation_schema"
 branch_labels = None

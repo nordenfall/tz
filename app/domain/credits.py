@@ -3,7 +3,6 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-
 ACCOUNT_BALANCE_PRECISION = 38
 CreditAmount = Annotated[Decimal, Field(gt=0, max_digits=18, decimal_places=2)]
 _credit_amount = TypeAdapter(CreditAmount)

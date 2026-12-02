@@ -1,62 +1,23 @@
 import asyncio
-from contextlib import asynccontextmanager
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 
-
-ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
-INSERT_ACCOUNT = text(
-    "INSERT INTO accounts (user_id, balance) VALUES (:user_id, :balance)"
-)
+INSERT_ACCOUNT = text("INSERT INTO accounts (user_id, balance) VALUES (:user_id, :balance)")
 INSERT_PAYMENT = text(
     "INSERT INTO credit_operations (user_id, type, amount, payment_id) "
     "VALUES (:user_id, 'topup', :amount, :payment_id)"
 )
 
 
-def upgrade_to_head(connection):
-    config = Config(ALEMBIC_INI)
-    config.attributes["connection"] = connection
-    command.upgrade(config, "head")
-
-
-@pytest.fixture
-def credit_schema(postgres_app):
-    @asynccontextmanager
-    async def open_schema():
-        async with postgres_app() as (app, schema):
-            session_factory = app.state.session_factory
-
-            @asynccontextmanager
-            async def transaction():
-                async with session_factory.begin() as session:
-                    await session.execute(
-                        text("SELECT set_config('search_path', :schema, true)"),
-                        {"schema": schema},
-                    )
-                    yield await session.connection()
-
-            async with transaction() as connection:
-                await connection.run_sync(upgrade_to_head)
-            yield transaction, schema
-
-    return open_schema
-
-
-def test_upgrade_preserves_exact_amounts_on_restart(credit_schema):
+def test_upgrade_preserves_exact_amounts_on_restart(credit_schema, upgrade_to_head):
     async def check():
         async with credit_schema() as (transaction, _):
             amount = Decimal("10.25")
             async with transaction() as connection:
-                await connection.execute(
-                    INSERT_ACCOUNT, {"user_id": "alice", "balance": amount}
-                )
+                await connection.execute(INSERT_ACCOUNT, {"user_id": "alice", "balance": amount})
                 await connection.execute(
                     INSERT_PAYMENT,
                     {"user_id": "alice", "amount": amount, "payment_id": "pay_101"},

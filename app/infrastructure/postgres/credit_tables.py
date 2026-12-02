@@ -38,12 +38,8 @@ accounts = Table(
 class GenerationRow(Base):
     __tablename__ = "generations"
     __table_args__ = (
-        CheckConstraint(
-            "status IN ('pending', 'done', 'failed')", name="ck_generations_status"
-        ),
-        CheckConstraint(
-            "cost > 0 AND cost <> 'NaN'::numeric", name="ck_generations_cost_positive"
-        ),
+        CheckConstraint("status IN ('pending', 'done', 'failed')", name="ck_generations_status"),
+        CheckConstraint("cost > 0 AND cost <> 'NaN'::numeric", name="ck_generations_cost_positive"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)

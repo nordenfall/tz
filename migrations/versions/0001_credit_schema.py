@@ -3,7 +3,6 @@
 import sqlalchemy as sa
 from alembic import op
 
-
 revision = "0001_credit_schema"
 down_revision = None
 branch_labels = None

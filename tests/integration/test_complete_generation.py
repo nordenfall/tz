@@ -10,7 +10,6 @@ from app.domain.generations import GenerationNotFound, GenerationResultConflict
 from app.infrastructure.postgres.generation_writer import SqlAlchemyGenerationWriter
 from app.infrastructure.postgres.unit_of_work import SqlAlchemyUnitOfWork
 
-
 INITIAL_BALANCE = Decimal("10.25")
 SAVED_COST = Decimal("7.35")
 

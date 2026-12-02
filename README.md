@@ -14,6 +14,13 @@ docker compose up --build --wait
 
 ## Проверки
 
+После `poetry install` проверьте код сервиса, миграции и тесты с помощью Ruff.
+
+```bash
+poetry run ruff check
+poetry run ruff format --check
+```
+
 Модульные, интеграционные и API-тесты выполняются в контейнере после запуска Compose.
 
 ```bash

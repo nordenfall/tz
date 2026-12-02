@@ -136,7 +136,7 @@ def test_topup_rejects_reuse_with_different_details(
     assert persisted.operations == {"pay_101": first}
 
 
-@pytest.mark.parametrize("amount", [Decimal("0"), Decimal("-1"), Decimal("10.257")])
+@pytest.mark.parametrize("amount", [Decimal(0), Decimal(-1), Decimal("10.257")])
 def test_topup_rejects_invalid_amount_without_writes(topup, amount):
     scenario, persisted = topup
 

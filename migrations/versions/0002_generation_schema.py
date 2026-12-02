@@ -3,7 +3,6 @@
 import sqlalchemy as sa
 from alembic import op
 
-
 revision = "0002_generation_schema"
 down_revision = "0001_credit_schema"
 branch_labels = None
@@ -22,9 +21,7 @@ def upgrade() -> None:
         ),
         sa.Column("status", sa.Text(), nullable=False),
         sa.Column("cost", sa.Numeric(18, 2), nullable=False),
-        sa.CheckConstraint(
-            "status IN ('pending', 'done', 'failed')", name="ck_generations_status"
-        ),
+        sa.CheckConstraint("status IN ('pending', 'done', 'failed')", name="ck_generations_status"),
         sa.CheckConstraint(
             "cost > 0 AND cost <> 'NaN'::numeric", name="ck_generations_cost_positive"
         ),
@@ -43,9 +40,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_constraint(
-        "uq_credit_operations_generation_type", "credit_operations", type_="unique"
-    )
+    op.drop_constraint("uq_credit_operations_generation_type", "credit_operations", type_="unique")
     op.drop_constraint("fk_credit_operations_generation", "credit_operations", type_="foreignkey")
     op.drop_column("credit_operations", "generation_id")
     op.drop_table("generations")

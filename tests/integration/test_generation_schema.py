@@ -12,14 +12,12 @@ from sqlalchemy.exc import IntegrityError
 from app.application.topup import TopUp
 from app.infrastructure.postgres.credit_tables import GenerationRow, credit_operations
 
-
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
 CREDIT_REVISION = "0001_credit_schema"
 GENERATION_REVISION = "0002_generation_schema"
 TOPUP_AMOUNT = Decimal("10.25")
 PAYMENT_HISTORY = text(
-    "SELECT id, user_id, type, payment_id, amount, created_at "
-    "FROM credit_operations ORDER BY id"
+    "SELECT id, user_id, type, payment_id, amount, created_at FROM credit_operations ORDER BY id"
 )
 
 
@@ -28,6 +26,7 @@ def generation_schema(postgres_app):
     @asynccontextmanager
     async def open_schema():
         async with postgres_app() as (app, schema):
+
             @asynccontextmanager
             async def unit_of_work():
                 async with app.state.unit_of_work_factory() as uow:
