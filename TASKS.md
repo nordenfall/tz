@@ -67,11 +67,11 @@
 
 ## Active
 
-### B3. Создание генерации
+### B4. Завершение генерации и возврат
 
-- [x] B3.1  Добавить ORM-модель и следующую миграцию Alembic для generations, сохранённой стоимости и связи с операциями. На БД с пополнением из B2 проверить обновление схемы, сохранность истории и уникальность пары (generation_id, тип операции). Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_generation_schema.py`.
-- [x] B3.2  Реализовать Generation, списание в Account, порт генераций и сценарий CreateGeneration с PostgreSQL-адаптерами по D-001–D-003. Проверить остаток 0.25 после списания с 10.25, отказ при недостатке средств и полный rollback при сбое сохранения генерации. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_create_generation.py tests/integration/test_create_generation.py`.
-- [ ] B3.3  Подключить `POST /generations`. Проверить pending и 402 через HTTP. В тесте синхронизировать старт двух запросов на последние 10 кредитов, каждому выделить отдельное соединение PostgreSQL. Проверить ответы, нулевой баланс, одну генерацию и одну операцию списания. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api`.
+- [ ] B4.1  В модели Generation описать переходы pending → done и pending → failed, точный повтор и конфликт результата. Проверить таблицу переходов для обоих значений ok и признак возврата только при первом переходе в failed. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_complete_generation.py`.
+- [ ] B4.2  Реализовать CompleteGeneration в одной транзакции с блокировкой генерации. Проверить возврат сохранённой стоимости, откат при сбое и два пересекающихся complete(false) через независимые соединения PostgreSQL. Убедиться, что в истории один возврат и итоговый остаток восстановлен ровно один раз. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_complete_generation.py`.
+- [ ] B4.3  Подключить `POST /generations/{id}/complete`. По HTTP проверить done, failed, повторы обоих исходов, 409 при смене исхода и 404 для неизвестного id. Проверить итог через GET /balance. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api`.
 
 ---
 
@@ -91,7 +91,7 @@
 
 - [x] B1  Запускаемое приложение и граница транзакции → Compose поднимает Nginx, FastAPI и PostgreSQL. Документация открывается по `http://localhost/`, интеграционный тест подтверждает commit и rollback.
 - [x] B2  Пополнение и просмотр счёта → миграции Alembic для accounts и credit_operations, сценарии TopUp и GetBalance, хэндлеры `POST /topup` и `GET /balance`. Сумма положительна и кратна 0.01, иначе 422. Проверить примеры платежей ниже и чтение остатка со страницей истории в одном снимке БД (пп. 1, 4, D-003–D-005).
-- [ ] B3  Создание генерации → миграция generations и связей с операциями, сценарий CreateGeneration, `POST /generations`. Списание 10, операция в истории и генерация pending фиксируются вместе. При остатке 10 два запроса через независимые соединения PostgreSQL дают один успех и один 402. Проверить остаток 0, одну генерацию и одно списание (пп. 2, 5, D-002).
+- [x] B3  Создание генерации → миграция generations и связей с операциями, сценарий CreateGeneration, `POST /generations`. Списание 10, операция в истории и генерация pending фиксируются вместе. При остатке 10 два запроса через независимые соединения PostgreSQL дают один успех и один 402. Проверить остаток 0, одну генерацию и одно списание (пп. 2, 5, D-002).
 - [ ] B4  Завершение и возврат → сценарий CompleteGeneration и `POST /generations/{id}/complete`. Проверить переходы модели в done и failed в unit-тестах, одинаковый повтор, противоположный результат (409) и неизвестный id (404) через HTTP. Два конкурентных complete(false) должны дать один возврат сохранённой стоимости, одну запись возврата и статус failed (пп. 3, 5, D-002).
 - [ ] B5  Приёмка из чистого окружения и README → одной командой поднять сервис с миграциями, воспроизвести четыре обязательных сценария через `http://localhost` и тест гонки на PostgreSQL. В README дать ссылку на Swagger UI, команды и 5–10 строк о конкуренции и допущениях, включая границу ответственности за payment_id и обоснование архитектуры для условного профиля D-005 (п. 5).
 
@@ -117,12 +117,6 @@
 вместе с соответствующим поведением. Команды `compose run --build` проверяют
 образ из текущих файлов. Для интеграционных тестов сервис db должен быть готов:
 после перезапуска сессии достаточно `docker compose up -d --wait db`.
-
-### B4. Завершение генерации и возврат
-
-- [ ] B4.1  В модели Generation описать переходы pending → done и pending → failed, точный повтор и конфликт результата. Проверить таблицу переходов для обоих значений ok и признак возврата только при первом переходе в failed. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_complete_generation.py`.
-- [ ] B4.2  Реализовать CompleteGeneration в одной транзакции с блокировкой генерации. Проверить возврат сохранённой стоимости, откат при сбое и два пересекающихся complete(false) через независимые соединения PostgreSQL. Убедиться, что в истории один возврат и итоговый остаток восстановлен ровно один раз. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_complete_generation.py`.
-- [ ] B4.3  Подключить `POST /generations/{id}/complete`. По HTTP проверить done, failed, повторы обоих исходов, 409 при смене исхода и 404 для неизвестного id. Проверить итог через GET /balance. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api`.
 
 ### B5. Приёмка и README
 

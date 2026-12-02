@@ -1,0 +1,98 @@
+import asyncio
+from decimal import Decimal
+
+from sqlalchemy import text
+
+from app.infrastructure.postgres.credit_writer import SqlAlchemyCreditWriter
+
+
+async def fund_account(client, amount):
+    response = await client.post(
+        "/topup", json={"user_id": "alice", "payment_id": "seed", "amount": amount}
+    )
+    assert response.status_code == 200, response.text
+
+
+def assert_pending(response):
+    assert response.status_code == 201, response.text
+    generation = response.json()
+    assert type(generation["id"]) is int
+    assert generation["id"] > 0
+    assert generation == {
+        "id": generation["id"], "user_id": "alice", "cost": "10.00", "status": "pending"
+    }
+    return generation["id"]
+
+
+def assert_insufficient_credits(response):
+    assert response.status_code == 402, response.text
+    assert response.json() == {"detail": "Insufficient credits"}
+
+
+def test_create_generation_returns_pending_then_402(credits_api):
+    async def check():
+        async with credits_api() as (client, _):
+            await fund_account(client, "10.25")
+
+            created = await client.post("/generations", json={"user_id": "alice"})
+            assert_pending(created)
+
+            rejected = await client.post("/generations", json={"user_id": "alice"})
+            assert_insufficient_credits(rejected)
+
+    asyncio.run(check())
+
+
+def test_parallel_generations_spend_last_credits_once(credits_api, monkeypatch):
+    async def check():
+        async with credits_api() as (client, transaction):
+            await fund_account(client, "10.00")
+            barrier = asyncio.Barrier(2)
+            backend_pids = []
+            lock_account = SqlAlchemyCreditWriter.lock_or_create_account
+
+            async def lock_after_both_requests_connect(writer, user_id):
+                # Both transactions must hold their connections before either can lock the account.
+                backend_pids.append(await writer._session.scalar(text("SELECT pg_backend_pid()")))
+                await barrier.wait()
+                return await lock_account(writer, user_id)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(
+                    SqlAlchemyCreditWriter, "lock_or_create_account", lock_after_both_requests_connect
+                )
+                async with asyncio.timeout(10):
+                    async with asyncio.TaskGroup() as requests:
+                        first = requests.create_task(
+                            client.post("/generations", json={"user_id": "alice"})
+                        )
+                        second = requests.create_task(
+                            client.post("/generations", json={"user_id": "alice"})
+                        )
+
+            assert len(set(backend_pids)) == 2, backend_pids
+            created, rejected = sorted(
+                (first.result(), second.result()), key=lambda response: response.status_code
+            )
+            generation_id = assert_pending(created)
+            assert_insufficient_credits(rejected)
+
+            async with transaction() as connection:
+                balance = await connection.scalar(
+                    text("SELECT balance FROM accounts WHERE user_id = 'alice'")
+                )
+                generations = await connection.execute(
+                    text("SELECT id, user_id, cost, status FROM generations")
+                )
+                debits = await connection.execute(
+                    text(
+                        "SELECT user_id, generation_id, amount "
+                        "FROM credit_operations WHERE type = 'debit'"
+                    )
+                )
+
+                assert balance == Decimal("0.00")
+                assert generations.all() == [(generation_id, "alice", Decimal("10.00"), "pending")]
+                assert debits.all() == [("alice", generation_id, Decimal("-10.00"))]
+
+    asyncio.run(check())
