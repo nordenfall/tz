@@ -5,6 +5,7 @@ from functools import partial
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from app.application.complete_generation import CompleteGeneration
 from app.application.create_generation import CreateGeneration
 from app.application.get_balance import GetBalance
 from app.application.topup import TopUp
@@ -48,6 +49,11 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=503, detail="Database is not configured")
         return CreateGeneration(unit_of_work_factory)
 
+    def provide_complete_generation() -> CompleteGeneration:
+        if unit_of_work_factory is None:
+            raise HTTPException(status_code=503, detail="Database is not configured")
+        return CompleteGeneration(unit_of_work_factory)
+
     async def provide_balance() -> AsyncIterator[GetBalance]:
         if session_factory is None:
             raise HTTPException(status_code=503, detail="Database is not configured")
@@ -55,5 +61,7 @@ def create_app() -> FastAPI:
             yield GetBalance(SqlAlchemyBalanceReader(session))
 
     app.include_router(create_credits_router(provide_topup, provide_balance))
-    app.include_router(create_generations_router(provide_create_generation))
+    app.include_router(
+        create_generations_router(provide_create_generation, provide_complete_generation)
+    )
     return app

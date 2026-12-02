@@ -67,11 +67,10 @@
 
 ## Active
 
-### B4. Завершение генерации и возврат
+### B5. Приёмка и README
 
-- [x] B4.1  В модели Generation описать переходы pending → done и pending → failed, точный повтор и конфликт результата. Проверить таблицу переходов для обоих значений ok и признак возврата только при первом переходе в failed. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit/test_complete_generation.py`.
-- [x] B4.2  Реализовать CompleteGeneration в одной транзакции с блокировкой генерации. Проверить возврат сохранённой стоимости, откат при сбое и два пересекающихся complete(false) через независимые соединения PostgreSQL. Убедиться, что в истории один возврат и итоговый остаток восстановлен ровно один раз. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/integration/test_complete_generation.py`.
-- [ ] B4.3  Подключить `POST /generations/{id}/complete`. По HTTP проверить done, failed, повторы обоих исходов, 409 при смене исхода и 404 для неизвестного id. Проверить итог через GET /balance. Проверка: `docker compose run --build --rm -T api poetry run pytest -q tests/unit tests/integration tests/api`.
+- [ ] B5.1  В `tests/acceptance/` воспроизвести четыре сценария п. 5 ТЗ внешним HTTP-клиентом через Nginx. Использовать новые идентификаторы для каждого прогона. Проверить также открытие Swagger UI и наличие четырёх маршрутов в публичной схеме OpenAPI. Проверка: `docker compose up --build --wait && poetry install && poetry run pytest -q tests/acceptance`.
+- [ ] B5.2  Написать README с запуском одной командой, ссылкой на Swagger UI, командами проверок и письменной частью на 5–10 строк из критерия B5. Повторить запуск с чистым томом PostgreSQL: освободить порт 80 остановкой proxy только текущего проекта, для чистых данных использовать отдельный проект с автоматически выбранным именем. В новом проекте выполнить команды из README и весь набор тестов, записать имя проекта и результаты в PROGRESS.md. Исполнитель один раз задаёт `ACCEPT_PROJECT=credits-accept-$(date +%s)-$$` и записывает значение в «Дальше». При возобновлении берёт сохранённое значение. Проверка: `docker compose stop proxy && export COMPOSE_PROJECT_NAME="${ACCEPT_PROJECT:?задайте имя чистого проекта}" && docker compose up --build --wait && docker compose run --rm -T api poetry run pytest -q tests/unit tests/integration tests/api && poetry run pytest -q tests/acceptance`.
 
 ---
 
@@ -92,7 +91,7 @@
 - [x] B1  Запускаемое приложение и граница транзакции → Compose поднимает Nginx, FastAPI и PostgreSQL. Документация открывается по `http://localhost/`, интеграционный тест подтверждает commit и rollback.
 - [x] B2  Пополнение и просмотр счёта → миграции Alembic для accounts и credit_operations, сценарии TopUp и GetBalance, хэндлеры `POST /topup` и `GET /balance`. Сумма положительна и кратна 0.01, иначе 422. Проверить примеры платежей ниже и чтение остатка со страницей истории в одном снимке БД (пп. 1, 4, D-003–D-005).
 - [x] B3  Создание генерации → миграция generations и связей с операциями, сценарий CreateGeneration, `POST /generations`. Списание 10, операция в истории и генерация pending фиксируются вместе. При остатке 10 два запроса через независимые соединения PostgreSQL дают один успех и один 402. Проверить остаток 0, одну генерацию и одно списание (пп. 2, 5, D-002).
-- [ ] B4  Завершение и возврат → сценарий CompleteGeneration и `POST /generations/{id}/complete`. Проверить переходы модели в done и failed в unit-тестах, одинаковый повтор, противоположный результат (409) и неизвестный id (404) через HTTP. Два конкурентных complete(false) должны дать один возврат сохранённой стоимости, одну запись возврата и статус failed (пп. 3, 5, D-002).
+- [x] B4  Завершение и возврат → сценарий CompleteGeneration и `POST /generations/{id}/complete`. Проверить переходы модели в done и failed в unit-тестах, одинаковый повтор, противоположный результат (409) и неизвестный id (404) через HTTP. Два конкурентных complete(false) должны дать один возврат сохранённой стоимости, одну запись возврата и статус failed (пп. 3, 5, D-002).
 - [ ] B5  Приёмка из чистого окружения и README → одной командой поднять сервис с миграциями, воспроизвести четыре обязательных сценария через `http://localhost` и тест гонки на PostgreSQL. В README дать ссылку на Swagger UI, команды и 5–10 строк о конкуренции и допущениях, включая границу ответственности за payment_id и обоснование архитектуры для условного профиля D-005 (п. 5).
 
 ### Примеры для приёмки B2
@@ -117,11 +116,6 @@
 вместе с соответствующим поведением. Команды `compose run --build` проверяют
 образ из текущих файлов. Для интеграционных тестов сервис db должен быть готов:
 после перезапуска сессии достаточно `docker compose up -d --wait db`.
-
-### B5. Приёмка и README
-
-- [ ] B5.1  В `tests/acceptance/` воспроизвести четыре сценария п. 5 ТЗ внешним HTTP-клиентом через Nginx. Использовать новые идентификаторы для каждого прогона. Проверить также открытие Swagger UI и наличие четырёх маршрутов в публичной схеме OpenAPI. Проверка: `docker compose up --build --wait && poetry install && poetry run pytest -q tests/acceptance`.
-- [ ] B5.2  Написать README с запуском одной командой, ссылкой на Swagger UI, командами проверок и письменной частью на 5–10 строк из критерия B5. Повторить запуск с чистым томом PostgreSQL: освободить порт 80 остановкой proxy только текущего проекта, для чистых данных использовать отдельный проект с автоматически выбранным именем. В новом проекте выполнить команды из README и весь набор тестов, записать имя проекта и результаты в PROGRESS.md. Исполнитель один раз задаёт `ACCEPT_PROJECT=credits-accept-$(date +%s)-$$` и записывает значение в «Дальше». При возобновлении берёт сохранённое значение. Проверка: `docker compose stop proxy && export COMPOSE_PROJECT_NAME="${ACCEPT_PROJECT:?задайте имя чистого проекта}" && docker compose up --build --wait && docker compose run --rm -T api poetry run pytest -q tests/unit tests/integration tests/api && poetry run pytest -q tests/acceptance`.
 
 ---
 
